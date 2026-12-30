@@ -1,6 +1,7 @@
 # %% Kütüphaneler
 
 import os
+import json
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -22,6 +23,12 @@ from keras.callbacks import (
     EarlyStopping,
     ModelCheckpoint,
     ReduceLROnPlateau
+)
+
+from sklearn.metrics import (
+    confusion_matrix,
+    ConfusionMatrixDisplay,
+    classification_report
 )
 
 
@@ -187,7 +194,7 @@ print("Test Loss:", test_loss)
 print("Test Accuracy:", test_accuracy * 100, "%")
 
 
-# %% Eğitim grafiklerinin çizdirilmesi
+# %% Eğitim grafiklerinin çizdirilmesi ve kaydedilmesi
 
 plt.figure(figsize=(12, 5))
 
@@ -217,8 +224,93 @@ plt.ylabel("Loss")
 plt.legend()
 
 plt.tight_layout()
+plt.savefig(os.path.join(BASE_DIR, "cnn_training_curves.png"), dpi=150, bbox_inches="tight")
 plt.show()
 
+
+# %% Confusion Matrix, Classification Report ve sonuçların kaydedilmesi
+
+# Tahminler (y_test zaten 0-9 arası etiket olduğu için direkt kullanılır)
+y_pred_probs = best_model.predict(x_test)
+y_pred = np.argmax(y_pred_probs, axis=1)
+
+# Confusion Matrix grafiği
+cm = confusion_matrix(y_test, y_pred)
+fig, ax = plt.subplots(figsize=(8, 8))
+disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=range(10))
+disp.plot(ax=ax, cmap="Blues", values_format="d")
+plt.title("Confusion Matrix - CNN on MNIST")
+plt.savefig(os.path.join(BASE_DIR, "cnn_confusion_matrix.png"), dpi=150, bbox_inches="tight")
+plt.show()
+
+# Classification Report
+report = classification_report(
+    y_test,
+    y_pred,
+    target_names=[str(i) for i in range(10)],
+    digits=4
+)
+print("\nClassification Report:\n", report)
+
+# Test skorları ve Classification Report'u .txt olarak kaydetme
+metrics_path = os.path.join(BASE_DIR, "cnn_evaluation_report.txt")
+with open(metrics_path, "w", encoding="utf-8") as f:
+    f.write(f"Test Loss: {test_loss:.6f}\n")
+    f.write(f"Test Accuracy: {test_accuracy * 100:.2f}%\n\n")
+    f.write("Classification Report:\n")
+    f.write(report)
+
+# Eğitim geçmişini (.json) kaydetme
+with open(os.path.join(BASE_DIR, "cnn_history.json"), "w", encoding="utf-8") as f:
+    json.dump(history.history, f, indent=2)
+
+
+# GitHub Pages / tarayıcı çıkarımı için weights.json dışa aktarımı
+def _fuse_batch_norm(w, b, bn_layer):
+    """Conv2D veya Dense ağırlıklarını hemen ardından gelen BatchNormalization ile birleştirir."""
+    gamma, beta, moving_mean, moving_variance = bn_layer.get_weights()
+    scale = gamma / np.sqrt(moving_variance + bn_layer.epsilon)
+    w_fused = w * scale
+    b_fused = beta + (b - moving_mean) * scale
+    return w_fused, b_fused
+
+
+def export_cnn_weights_to_json(keras_model, output_path):
+    """En iyi CNN modelinin ağırlıklarını (BN birleştirilmiş) weights.json formatında kaydeder."""
+    weights_data = {}
+    conv_idx = 0
+    dense_idx = 0
+    layers = keras_model.layers
+
+    for i, layer in enumerate(layers):
+        if isinstance(layer, Conv2D):
+            conv_idx += 1
+            key = f"conv{conv_idx}"
+        elif isinstance(layer, Dense):
+            dense_idx += 1
+            key = f"dense{dense_idx}"
+        else:
+            continue
+
+        w, b = layer.get_weights()
+        if i + 1 < len(layers) and isinstance(layers[i + 1], BatchNormalization):
+            w, b = _fuse_batch_norm(w, b, layers[i + 1])
+
+        weights_data[key] = {
+            "shape": list(w.shape),
+            "W": w.reshape(-1).tolist(),
+            "b": b.tolist(),
+        }
+
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(weights_data, f, separators=(",", ":"))
+
+
+weights_json_path = os.path.join(BASE_DIR, "weights.json")
+export_cnn_weights_to_json(best_model, weights_json_path)
+print(f"Tarayıcı ağırlıkları güncellendi: {weights_json_path}")
+
+print(f"\nTüm dosyalar şu dizine kaydedildi: {BASE_DIR}")
 
 
 # %% Kütüphaneler
