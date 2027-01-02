@@ -7,7 +7,8 @@ from pathlib import Path
 import numpy as np
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel
 
@@ -22,6 +23,8 @@ app = FastAPI(
     version="1.0.0",
 )
 
+app.mount("/assets", StaticFiles(directory=BASE_DIR / "assets"), name="assets")
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -31,6 +34,7 @@ app.add_middleware(
 
 
 class PredictRequest(BaseModel):
+    preprocessed: bool = False
     image: str  # Base64 PNG data URL (transparent background, drawn strokes)
 
 
@@ -138,7 +142,7 @@ def center_image(image: Image.Image) -> Image.Image:
     return shifted
 
 
-def preprocess_canvas_image(data_url: str) -> np.ndarray | None:
+def preprocess_canvas_image(data_url: str, preprocessed: bool = False) -> np.ndarray | None:
     """Extracts stroke alpha mask and applies MNIST 20x20-in-28x28 centering."""
     encoded = data_url.split(",", 1)[1] if "," in data_url else data_url
     try:
@@ -151,6 +155,12 @@ def preprocess_canvas_image(data_url: str) -> np.ndarray | None:
         mask = img.split()[3]
     else:
         mask = img.convert("L")
+
+    # Use the exact 28 × 28 mask previewed in the browser.
+    if preprocessed:
+        if mask.size != (28, 28):
+            raise HTTPException(status_code=400, detail="Expected a 28 × 28 MNIST sample.")
+        return (np.asarray(mask, dtype=np.float32) / 255.0).reshape(1, 28, 28, 1)
 
     bbox = mask.getbbox()
     if bbox is None:
@@ -185,7 +195,7 @@ def health():
 
 @app.post("/api/predict")
 def predict(req: PredictRequest):
-    processed = preprocess_canvas_image(req.image)
+    processed = preprocess_canvas_image(req.image, req.preprocessed)
     if processed is None:
         raise HTTPException(status_code=400, detail="Canvas is empty. Please draw a digit first.")
 
@@ -205,7 +215,8 @@ def predict(req: PredictRequest):
 def serve_index():
     if not INDEX_PATH.exists():
         raise HTTPException(status_code=404, detail="index.html not found")
-    return FileResponse(str(INDEX_PATH))
+    html = INDEX_PATH.read_text(encoding="utf-8")
+    return HTMLResponse(html.replace("<head>", '<head><meta name="mnist-api" content="api/">'))
 
 
 @app.get("/weights.json")

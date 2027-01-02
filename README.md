@@ -31,12 +31,12 @@ Klasik **ANN (MLP)** modelleri `28×28` piksellik görüntüyü tek boyutlu (`78
 
 ![MNIST CNN Mimarisi](assets/cnn_architecture.png)
 
-| Katman Bloğu | Katmanlar | Çıkış Boyutu | Eğitilebilir / Toplam Parametre |
+| Katman Bloğu | Katmanlar | Çıkış Boyutu | Toplam Parametre |
 | :--- | :--- | :--- | :--- |
 | **Girdi** | `Input((28, 28, 1))` | `(28, 28, 1)` | `0` |
-| **Blok 1 (Conv)** | `Conv2D(32, 3×3)` + `BN` + `ReLU` ×2 | `(28, 28, 32)` | `9,696` |
+| **Blok 1 (Conv)** | `Conv2D(32, 3×3)` + `BN` + `ReLU` ×2 | `(28, 28, 32)` | `9,824` |
 | **Havuzlama 1** | `MaxPooling2D(2×2)` + `Dropout(0.25)` | `(14, 14, 32)` | `0` |
-| **Blok 2 (Conv)** | `Conv2D(64, 3×3)` + `BN` + `ReLU` ×2 | `(14, 14, 64)` | `55,680` |
+| **Blok 2 (Conv)** | `Conv2D(64, 3×3)` + `BN` + `ReLU` ×2 | `(14, 14, 64)` | `55,936` |
 | **Havuzlama 2** | `MaxPooling2D(2×2)` + `Dropout(0.25)` | `(7, 7, 64)` | `0` |
 | **Düzleştirme** | `Flatten()` | `(3136,)` | `0` |
 | **Sınıflandırıcı** | `Dense(128)` + `BN` + `ReLU` + `Dropout(0.4)` | `(128,)` | `402,048` |
@@ -69,6 +69,15 @@ Aşağıda `mnist_cnn_best.keras` modelinin ilk `Conv2D(32)` katmanında öğren
 
 Eğitilen `mnist_cnn_best.keras` modelinin ağırlıkları (BatchNormalization katmanları çıkarım için birleştirilerek) [weights.json](weights.json) dosyasına aktarılmıştır. [index.html](index.html) bu ağırlıkları doğrudan tarayıcıda saf JavaScript (`Conv2D → ReLU → MaxPool → Dense → Softmax`) ile çalıştırır; böylece hiçbir sunucu gerekmeden **GitHub Pages** üzerinden canlıya alınabilir.
 
+### Çizim ve inceleme
+
+Kare alana bir rakam çizin. Fare düğmesini bıraktığınızda veya kalemi kaldırdığınızda tahmin ve güven skoru görünür. **Temizle** ile yeni bir rakama başlayabilirsiniz. Çizimin altında test doğruluğu, test kaybı ve toplam parametre sayısı yer alır.
+
+- **Veri setini gör** penceresi 10.000 MNIST test görselini sayfa başına 60 örnekle gösterir. Rakama göre filtreleyebilir ve seçtiğiniz örneği özgün piksel değerleriyle modelde deneyebilirsiniz.
+- **Model mimarisi** penceresinde bir aşamayı seçerek işlevini, giriş ve çıkış boyutlarını ve parametre sayısını görebilirsiniz. Şekiller temsilîdir.
+
+Arayüz `assets/app.js`, `assets/style.css`, `assets/architecture.js` ve `assets/model.js` dosyalarını kullanır. `assets/mnist-test.bin`, Keras MNIST test kümesinin gzip ile sıkıştırılmış kopyasıdır. İlk 10.000 bayt sınıf etiketlerini, devamındaki 10.000 × 784 bayt aynı sıradaki piksel değerlerini içerir. Dosya güncel tarayıcılarda `DecompressionStream` ile açılır. Yazı tipi Inter, [SIL OFL lisansıyla](assets/Inter-LICENSE.txt) yerelde sunulur.
+
 ---
 
 ## 6. Yerelde Çalıştırma
@@ -100,6 +109,6 @@ CNN_with_mnist/
 ├── index.html              # GitHub Pages uyumlu çizim ve gerçek zamanlı CNN tahmin arayüzü
 ├── app.py                  # Opsiyonel FastAPI backend sunucusu
 ├── requirements.txt        # FastAPI sunucusu için Python bağımlılıkları
-├── assets/                 # README mimari ve öğrenilmiş filtre görselleri
+├── assets/                 # Arayüz kodu, MNIST test verisi, yazı tipi ve diyagramlar
 └── .gitignore
 ```
