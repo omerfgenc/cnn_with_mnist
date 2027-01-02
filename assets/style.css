@@ -19,7 +19,7 @@
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 body, h2, h3, p, dl, dd { margin: 0 }
-body { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 64px 14px 40px }
+body { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 118px 14px 24px }
 button, input { font: inherit; color: inherit; letter-spacing: inherit; border: 1px solid var(--line); background: white; border-radius: 10px }
 button {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -31,7 +31,7 @@ button:enabled:active { background: #e7ebff }
 :focus-visible { outline: 3px solid #8797f5; outline-offset: 3px }
 svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 
-main { width: min(480px, max(380px, 100svh - 225px), 100vw - 28px); position: relative }
+main { width: min(480px, max(280px, 100svh - 254px), 100vw - 28px); position: relative }
 .paper {
   position: relative; display: grid; place-items: center; aspect-ratio: 1;
   border: 1px solid #d9dfea; border-radius: 20px;
@@ -47,10 +47,30 @@ main { width: min(480px, max(380px, 100svh - 225px), 100vw - 28px); position: re
 .paper::after { background-size: 2px 15px }
 #hint { color: #737d94; font-size: clamp(15px, 4vw, 18px); letter-spacing: -.025em; pointer-events: none }
 #ink { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; touch-action: none; cursor: crosshair }
-.answer, #result { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted) }
-.answer { position: absolute; bottom: calc(100% + 12px); width: 100%; height: 42px }
-#result strong { color: var(--blue); font-size: 30px; line-height: 1 }
-#result span { border-left: 1px solid #ccd1dc; padding-left: 12px; margin-left: 2px; font-size: 13px }
+.answer {
+  position: absolute; bottom: calc(100% + 15px); width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted);
+}
+#result:has(> span) { display: grid; width: 100%; gap: 5px }
+#result > span {
+  display: grid; grid-template-columns: 24px 1fr 76px; gap: 10px; align-items: center;
+  text-align: right; font-size: 13px; font-weight: 520;
+}
+#result strong { font-size: 17px; line-height: 24px; text-align: center }
+#result > span:first-child { color: var(--blue); font-weight: 700 }
+#result > span:first-child strong { font-size: 21px }
+.track { height: 8px; border-radius: 5px; background: #e3e7f0; overflow: hidden }
+.track span { display: block; height: 100%; border-radius: inherit; background: #94a2ef; transform-origin: left }
+#result > span:first-child .track span { background: linear-gradient(90deg, var(--blue), #7285ff) }
+@media (prefers-reduced-motion: no-preference) {
+  #result > span { animation: appear .26s ease-out both }
+  #result > span:nth-child(2) { animation-delay: 50ms }
+  #result > span:nth-child(3) { animation-delay: 100ms }
+  .track span { animation: fill .5s cubic-bezier(.2,.75,.25,1) both }
+  @keyframes appear { from { opacity: 0; transform: translateY(4px) } }
+  @keyframes fill { from { transform: scaleX(0) } }
+}
+#label:not(:empty) { position: absolute; z-index: 1; bottom: 10px; right: 36px; background: white; border-radius: 5px; padding: 1px 5px; color: var(--muted); pointer-events: none }
 #retry { padding: 6px 10px; font-size: 12px }
 .actions { display: grid; grid-template-columns: .84fr 1.12fr 1.22fr; gap: 10px; margin-top: 16px }
 .actions button { min-height: 46px; font-size: 13.5px; box-shadow: 0 1px 3px #222d4c07 }
@@ -155,19 +175,4 @@ footer { margin-top: 18px }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none }
-}
-
-#show-probs { color: var(--blue); padding: 7px 10px; font-size: 12px }
-#probabilities { max-width: 420px }
-#bars { margin-top: 16px }
-#bars > div { display: grid; grid-template-columns: 14px 1fr 77px; gap: 10px; align-items: center; min-height: 33px; font-size: 13px; color: var(--muted) }
-#bars span:last-child { text-align: right }
-#bars > div > div { height: 8px; background: #edf0f6; border-radius: 4px }
-#bars > div > div > div { height: 100%; background: #9daaf0; border-radius: inherit }
-#bars .best { color: var(--blue); font-weight: 700 }
-#bars .best > div > div { background: var(--blue) }
-@media (max-width: 380px) {
-  .answer, #result { gap: 5px; font-size: 12px }
-  #result span { padding-left: 6px; font-size: 11px }
-  #show-probs { font-size: 11px; padding-inline: 7px }
 }

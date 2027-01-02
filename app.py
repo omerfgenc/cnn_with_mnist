@@ -206,7 +206,7 @@ def predict(req: PredictRequest):
     return {
         "prediction": best_digit,
         "confidence": best_conf,
-        "probabilities": [round(float(p) * 100.0, 2) for p in probs],
+        "probabilities": [float(p) * 100.0 for p in probs],
         "engine": runner.engine,
     }
 

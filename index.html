@@ -12,11 +12,11 @@
 <body>
   <main aria-label="CNN ile rakam tanıma">
     <div class="answer">
-      <output id="result" aria-live="polite" aria-atomic="true"></output>
-      <button id="show-probs" aria-haspopup="dialog" hidden>Olasılıklar</button>
+      <output id="result" aria-label="En yüksek üç tahmin" aria-live="polite" aria-atomic="true"></output>
       <button id="retry" hidden>Yeniden dene</button>
     </div>
     <div class="paper">
+      <small id="label"></small>
       <span id="hint">0-9 arası rakam çizin</span>
       <canvas id="ink" width="560" height="560" aria-label="0-9 arası rakam çizin"></canvas>
     </div>
@@ -40,14 +40,6 @@
       <div><dt>Parametre</dt><dd>469.098</dd></div>
     </dl>
   </main>
-
-  <dialog id="probabilities" aria-labelledby="prob-title">
-    <header>
-      <h2 id="prob-title">Rakam olasılıkları</h2>
-      <button class="close" aria-label="Kapat" autofocus>×</button>
-    </header>
-    <div id="bars"></div>
-  </dialog>
 
   <dialog id="dataset" aria-labelledby="data-title">
     <header>

@@ -89,27 +89,30 @@ async function infer(input) {
   return response.json();
 }
 
-const showProbs = $("#show-probs");
-showProbs.onclick = () => $("#probabilities").showModal();
-
 function percent(value) {
   if (value > 0 && value < 0.01) return "< %0,01";
   if (value > 99.99 && value < 100) return "> %99,99";
   return "%" + value.toLocaleString("tr-TR", {maximumFractionDigits: 2});
 }
 
-function showDistribution(probabilities, prediction) {
-  const rows = probabilities.map((value, digit) => {
-    const row = document.createElement("div");
-    row.classList.toggle("best", digit === prediction);
-    row.innerHTML = '<span></span><div><div></div></div><span></span>';
-    row.firstChild.textContent = digit;
-    row.querySelector("div div").style.width = value + "%";
-    row.lastChild.textContent = percent(value);
-    return row;
-  });
-  $("#bars").replaceChildren(...rows);
-  showProbs.hidden = false;
+function showTopThree(probabilities) {
+  const top = probabilities
+    .map((value, digit) => ({ value, digit }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 3);
+  result.replaceChildren(...top.map(({ digit, value }) => {
+    const item = document.createElement("span");
+    const number = document.createElement("strong");
+    number.textContent = digit;
+    const track = document.createElement("span");
+    const fill = document.createElement("span");
+    track.className = "track";
+    track.setAttribute("aria-hidden", "true");
+    fill.style.width = value + "%";
+    track.append(fill);
+    item.append(number, track, percent(value));
+    return item;
+  }));
 }
 
 async function recognize() {
@@ -120,19 +123,10 @@ async function recognize() {
     if (id === requestId) result.textContent = "Tahmin hesaplanıyor…";
   }, 180);
   try {
-    const {prediction, confidence, probabilities} = await infer(input);
+    const { probabilities } = await infer(input);
     if (id !== requestId) return;
-    const digit = document.createElement("strong");
-    const score = document.createElement("span");
-    digit.textContent = prediction;
-    score.textContent = percent(confidence);
-    showDistribution(probabilities, prediction);
-    result.replaceChildren("Tahmin", digit, score);
-    if (selected !== null) {
-      const label = document.createElement("span");
-      label.textContent = "Etiket " + labels[selected];
-      result.append(label);
-    }
+    showTopThree(probabilities);
+    if (selected !== null) $("#label").textContent = "Etiket " + labels[selected];
   } catch {
     if (id !== requestId) return;
     result.textContent = "Tahmin alınamadı.";
@@ -150,7 +144,7 @@ $("#retry").onclick = () => {
 function clearResult() {
   requestId++;
   result.replaceChildren();
-  showProbs.hidden = true;
+  $("#label").textContent = "";
   $("#retry").hidden = true;
 }
 function clear() {
