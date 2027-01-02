@@ -1,5 +1,7 @@
 # MNIST El Yazısı Rakam Tanıma — Evrişimli Sinir Ağı (CNN) & Canlı Demo
 
+**[Canlı CNN demosunu aç](https://omerfgenc.github.io/cnn_with_mnist/)**
+
 Bu proje, **MNIST** el yazısı rakam veri seti (`0–9`) üzerinde sıfırdan bir **Evrişimli Sinir Ağı (Convolutional Neural Network — CNN)** tasarlayıp eğitmeyi ve eğitilen `mnist_cnn_best.keras` modelini modern bir web arayüzüyle **GitHub Pages** üzerinden canlıya almayı amaçlar.
 
 ---
