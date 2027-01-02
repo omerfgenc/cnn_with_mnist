@@ -73,7 +73,7 @@ Eğitilen `mnist_cnn_best.keras` modelinin ağırlıkları (BatchNormalization k
 
 ### Çizim ve inceleme
 
-Kare alana bir rakam çizin. Fare düğmesini bıraktığınızda veya kalemi kaldırdığınızda tahmin ve güven skoru görünür. **Temizle** ile yeni bir rakama başlayabilirsiniz. Çizimin altında test doğruluğu, test kaybı ve toplam parametre sayısı yer alır.
+Kare alana bir rakam çizin. Fare düğmesini bıraktığınızda veya kalemi kaldırdığınızda tahmin ve güven skoru görünür. **Olasılıklar** düğmesi 0–9 arasındaki her rakamın tahmin yüzdesini gösterir. **Temizle** ile yeni bir rakama başlayabilirsiniz. Çizimin altında test doğruluğu, test kaybı ve toplam parametre sayısı yer alır.
 
 - **Veri setini gör** penceresi 10.000 MNIST test görselini sayfa başına 60 örnekle gösterir. Rakama göre filtreleyebilir ve seçtiğiniz örneği özgün piksel değerleriyle modelde deneyebilirsiniz.
 - **Model mimarisi** penceresinde bir aşamayı seçerek işlevini, giriş ve çıkış boyutlarını ve parametre sayısını görebilirsiniz. Şekiller temsilîdir.

@@ -156,3 +156,18 @@ footer { margin-top: 18px }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none }
 }
+
+#show-probs { color: var(--blue); padding: 7px 10px; font-size: 12px }
+#probabilities { max-width: 420px }
+#bars { margin-top: 16px }
+#bars > div { display: grid; grid-template-columns: 14px 1fr 77px; gap: 10px; align-items: center; min-height: 33px; font-size: 13px; color: var(--muted) }
+#bars span:last-child { text-align: right }
+#bars > div > div { height: 8px; background: #edf0f6; border-radius: 4px }
+#bars > div > div > div { height: 100%; background: #9daaf0; border-radius: inherit }
+#bars .best { color: var(--blue); font-weight: 700 }
+#bars .best > div > div { background: var(--blue) }
+@media (max-width: 380px) {
+  .answer, #result { gap: 5px; font-size: 12px }
+  #result span { padding-left: 6px; font-size: 11px }
+  #show-probs { font-size: 11px; padding-inline: 7px }
+}

@@ -89,6 +89,29 @@ async function infer(input) {
   return response.json();
 }
 
+const showProbs = $("#show-probs");
+showProbs.onclick = () => $("#probabilities").showModal();
+
+function percent(value) {
+  if (value > 0 && value < 0.01) return "< %0,01";
+  if (value > 99.99 && value < 100) return "> %99,99";
+  return "%" + value.toLocaleString("tr-TR", {maximumFractionDigits: 2});
+}
+
+function showDistribution(probabilities, prediction) {
+  const rows = probabilities.map((value, digit) => {
+    const row = document.createElement("div");
+    row.classList.toggle("best", digit === prediction);
+    row.innerHTML = '<span></span><div><div></div></div><span></span>';
+    row.firstChild.textContent = digit;
+    row.querySelector("div div").style.width = value + "%";
+    row.lastChild.textContent = percent(value);
+    return row;
+  });
+  $("#bars").replaceChildren(...rows);
+  showProbs.hidden = false;
+}
+
 async function recognize() {
   const id = ++requestId;
   const input = selected === null ? drawingInput() : Float32Array.from(pixels(selected), v => v / 255);
@@ -97,12 +120,13 @@ async function recognize() {
     if (id === requestId) result.textContent = "Tahmin hesaplanıyor…";
   }, 180);
   try {
-    const {prediction, confidence} = await infer(input);
+    const {prediction, confidence, probabilities} = await infer(input);
     if (id !== requestId) return;
     const digit = document.createElement("strong");
     const score = document.createElement("span");
     digit.textContent = prediction;
-    score.textContent = "%" + confidence.toLocaleString("tr-TR", {maximumFractionDigits: 2});
+    score.textContent = percent(confidence);
+    showDistribution(probabilities, prediction);
     result.replaceChildren("Tahmin", digit, score);
     if (selected !== null) {
       const label = document.createElement("span");
@@ -126,6 +150,7 @@ $("#retry").onclick = () => {
 function clearResult() {
   requestId++;
   result.replaceChildren();
+  showProbs.hidden = true;
   $("#retry").hidden = true;
 }
 function clear() {
